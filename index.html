@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine</title>
+
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(circle at top, #1a2a3a, #000);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    overflow: hidden;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(18px);
+    border-radius: 26px;
+    padding: 42px 32px;
+    text-align: center;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+    animation: reelIn 1s cubic-bezier(.2,.8,.2,1);
+  }
+
+  @keyframes reelIn {
+    0% {
+      opacity: 0;
+      transform: translateY(80px) scale(0.9);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  h1 {
+    font-size: 28px;
+    margin-bottom: 14px;
+  }
+
+  p {
+    opacity: 0.8;
+    margin-bottom: 28px;
+  }
+
+  button {
+    border: none;
+    border-radius: 18px;
+    padding: 16px 30px;
+    font-size: 22px;
+    margin: 10px;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  button:active {
+    transform: scale(0.9);
+  }
+
+  .yes-button {
+    background: linear-gradient(135deg, #ff2d55, #ff5f7a);
+    color: white;
+    box-shadow: 0 15px 35px rgba(255,45,85,0.6);
+  }
+
+  .no-button {
+    background: rgba(255,255,255,0.15);
+    color: white;
+    position: relative;
+  }
+
+  .pop {
+    animation: pop 0.35s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+
+  .heart {
+    position: absolute;
+    font-size: 24px;
+    pointer-events: none;
+    animation: floatUp 1.6s ease forwards;
+  }
+
+  @keyframes floatUp {
+    0% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-140px) scale(1.8);
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1 id="question">Will you be my Valentine? ❤️</h1>
+  <p id="subtext">Be honest. Your heart already knows.</p>
+
+  <button class="yes-button" onclick="yesClick()">Yes</button>
+  <button class="no-button" onmouseover="noRun()" onclick="noClick()">No</button>
+</div>
+
+<!-- Sounds -->
+<audio id="tapSound" src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3"></audio>
+<audio id="heartSound" src="https://assets.mixkit.co/sfx/preview/mixkit-fast-double-click-on-mouse-275.wav"></audio>
+
+<script>
+  let noCount = 0;
+
+  const escalation = [
+    ["Don’t overthink this 😌", "Just say yes."],
+    ["You’re smiling already 😏", "I can feel it."],
+    ["Okay this is destiny now ❤️", "Stop fighting it."],
+    ["You’ve lost. I’ve won 😌", "Click YES."],
+  ];
+
+  function noClick() {
+    const tap = document.getElementById("tapSound");
+    tap.play();
+
+    noCount = Math.min(noCount + 1, escalation.length - 1);
+
+    document.getElementById("question").textContent =
+      escalation[noCount][0];
+    document.getElementById("subtext").textContent =
+      escalation[noCount][1];
+
+    const yesBtn = document.querySelector(".yes-button");
+    const size = parseFloat(getComputedStyle(yesBtn).fontSize);
+    yesBtn.style.fontSize = size * 1.25 + "px";
+  }
+
+  function noRun() {
+    const btn = document.querySelector(".no-button");
+    const x = Math.random() * 200 - 100;
+    const y = Math.random() * 120 - 60;
+    btn.style.transform = `translate(${x}px, ${y}px)`;
+  }
+
+  function yesClick() {
+    const tap = document.getElementById("heartSound");
+    tap.play();
+
+    const yesBtn = document.querySelector(".yes-button");
+    yesBtn.classList.add("pop");
+
+    for (let i = 0; i < 16; i++) {
+      spawnHeart();
+    }
+
+    setTimeout(() => {
+      window.location.href = "yes_page.html";
+    }, 900);
+  }
+
+  function spawnHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerText = "❤️";
+    heart.style.left = Math.random() * window.innerWidth + "px";
+    heart.style.bottom = "30px";
+    document.body.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 1600);
+  }
+</script>
+
+</body>
+</html>
